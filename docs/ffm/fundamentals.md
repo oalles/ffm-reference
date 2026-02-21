@@ -327,3 +327,163 @@ If you want, in the next step we can make this more polished with:
 
 * `make jextract` and `make run` (everything in one command),
 * or integrating it into Maven (`exec-maven-plugin`) so that `mvn package` runs `make` + `jextract` automatically.
+
+## LibModbus
+
+Let us go step by step. To use **libmodbus** with **jextract** in the **FFM (Foreign Function & Memory) API of JDK 25**, you need (1) to have the libmodbus headers and native library installed, and (2) to point jextract at those paths to generate the bindings JAR.
+
+Below are the simplest approaches per operating system, followed by an example jextract command.
+
+---
+
+# 1) Install libmodbus (headers + library)
+
+## Ubuntu / Debian
+
+```bash
+sudo apt update
+sudo apt install libmodbus-dev
+# Headers:  /usr/include/modbus/modbus.h
+# Library:  /usr/lib/x86_64-linux-gnu/libmodbus.so
+```
+
+## Fedora / RHEL / Alma / Rocky
+
+```bash
+sudo dnf install libmodbus libmodbus-devel
+# Headers:  /usr/include/modbus/modbus.h
+# Library:  /usr/lib64/libmodbus.so
+```
+
+## macOS (Homebrew)
+
+```bash
+brew install libmodbus
+# Headers:  /opt/homebrew/include/modbus/modbus.h   (Apple Silicon)
+#           /usr/local/include/modbus/modbus.h      (Intel)
+# Library:  /opt/homebrew/lib/libmodbus.dylib  or /usr/local/lib/libmodbus.dylib
+```
+
+## Windows
+
+### Option A: MSYS2 (recommended for jextract/clang)
+
+1. Install [MSYS2], open "MSYS2 UCRT64".
+2. Install libmodbus and clang:
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-libmodbus mingw-w64-ucrt-x86_64-clang
+```
+
+* Headers: `C:/msys64/ucrt64/include/modbus/modbus.h`
+* Lib:     `C:/msys64/ucrt64/bin/libmodbus-*.dll` and `C:/msys64/ucrt64/lib/libmodbus.dll.a`
+* Add `C:\msys64\ucrt64\bin` to your `PATH` so that Java can find the `.dll` at runtime.
+
+### Option B: vcpkg (Visual Studio toolchain)
+
+```powershell
+git clone https://github.com/microsoft/vcpkg
+.\vcpkg\bootstrap-vcpkg.bat
+.\vcpkg\vcpkg install libmodbus:x64-windows
+```
+
+* Headers: `vcpkg\installed\x64-windows\include\modbus\modbus.h`
+* Lib:     `vcpkg\installed\x64-windows\bin\modbus.dll` and `lib\modbus.lib`
+
+> Note for Windows: jextract uses Clang. Make sure you have **LLVM/Clang** installed and, if needed, pass `--compiler-path` to jextract pointing to `clang.exe`.
+
+---
+
+# 2) Run jextract
+
+Adjust the paths for your system. The idea is:
+
+* `-I` points to the folder containing **modbus.h**
+* `-L` points to the folder containing the **library** (`.so/.dylib/.lib`)
+* `-l modbus` is the library name for linking
+* `-t` defines the output Java package
+* The target file is `modbus.h`
+
+## Linux (Debian/Ubuntu x86_64)
+
+```bash
+jextract \
+  -t com.example.modbus \
+  -l modbus \
+  -I /usr/include \
+  -L /usr/lib/x86_64-linux-gnu \
+  /usr/include/modbus/modbus.h \
+  -o modbus-jextract.jar
+```
+
+## macOS (Homebrew on Apple Silicon)
+
+```bash
+jextract \
+  -t com.example.modbus \
+  -l modbus \
+  -I /opt/homebrew/include \
+  -L /opt/homebrew/lib \
+  /opt/homebrew/include/modbus/modbus.h \
+  -o modbus-jextract.jar
+```
+
+## Windows (MSYS2 UCRT64)
+
+```bash
+jextract ^
+  -t com.example.modbus ^
+  -l modbus ^
+  --compiler-path "C:\msys64\ucrt64\bin\clang.exe" ^
+  -I C:\msys64\ucrt64\include ^
+  -L C:\msys64\ucrt64\lib ^
+  C:\msys64\ucrt64\include\modbus\modbus.h ^
+  -o modbus-jextract.jar
+```
+
+## Windows (vcpkg)
+
+```powershell
+jextract `
+  -t com.example.modbus `
+  -l modbus `
+  --compiler-path "C:\Path\to\LLVM\bin\clang.exe" `
+  -I C:\path\to\vcpkg\installed\x64-windows\include `
+  -L C:\path\to\vcpkg\installed\x64-windows\lib `
+  C:\path\to\vcpkg\installed\x64-windows\include\modbus\modbus.h `
+  -o modbus-jextract.jar
+```
+
+---
+
+# 3) Run Your Java Application
+
+At **runtime**, make sure the native library is on `PATH`/`LD_LIBRARY_PATH`/`DYLD_LIBRARY_PATH` (depending on the OS). Examples:
+
+* Linux:
+
+  ```bash
+  export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+  java -cp modbus-jextract.jar:target/classes com.your.App
+  ```
+* macOS:
+
+  ```bash
+  export DYLD_LIBRARY_PATH=/opt/homebrew/lib:$DYLD_LIBRARY_PATH
+  java -cp modbus-jextract.jar:target/classes com.your.App
+  ```
+* Windows (PowerShell):
+
+  ```powershell
+  $env:PATH="C:\msys64\ucrt64\bin;$env:PATH"
+  java -cp modbus-jextract.jar;target\classes com.your.App
+  ```
+
+---
+
+# 4) Tips and Gotchas
+
+* **jextract on JDK 25**: some builds do not ship it out of the box. If `jextract` is not in your `$JAVA_HOME/bin`, install a recent version of jextract separately and make sure Clang is on the PATH.
+* **Multiple headers**: if your code needs additional headers (e.g. `<sys/types.h>`), add more `-I` flags with the appropriate toolchain paths.
+* **Library name**: it is usually `modbus` (libmodbus.so / libmodbus.dylib / modbus.dll). If your system installed it under a different name, adjust the `-l` flag accordingly.
+* **ABI**: compile and use the library for the same architecture as your JVM (x64 vs aarch64).

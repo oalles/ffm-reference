@@ -44,7 +44,7 @@ shared.close();  // explicitly free when done
 ```
 
 **When to use which:**
-- `Arena.ofConfined()` — default choice. Use for per-operation allocations (e.g., one native call).
+- `Arena.ofConfined()` — default choice. Use for per-operation allocations (e.g., one Modbus read).
 - `Arena.ofShared()` — when memory must be accessed from multiple threads (e.g., a native context handle kept as a field).
 
 ### MemorySegment — typed view over native memory
@@ -244,6 +244,10 @@ Now that you understand the basics, explore the project in this order:
 |------|----------|-------------------|
 | 1 | [`simple-ffm-demo/`](../simple-ffm-demo/) | Hands-on: build a C library, generate bindings, write a wrapper |
 | 2 | [`docs/ffm/fundamentals.md`](fundamentals.md) | Deep-dive into FFM patterns: arenas, buffers, error handling, jextract |
+| 3 | [`mymodbus/`](../mymodbus/) | Real-world patterns: production Modbus client with sessions, partitioning, deadlines |
+| 4 | [`docs/concurrency/jdk25-concurrency.md`](../concurrency/jdk25-concurrency.md) | Virtual Threads + Structured Concurrency + FFM: modern concurrency for native interop |
+| 5 | [`benchmarks/`](../../benchmarks/) | JMH benchmarks comparing FFM-based Modbus client against pure-Java alternatives |
+| 6 | [`report/BENCHMARK_REPORT.md`](../../report/BENCHMARK_REPORT.md) | Benchmark results with statistical analysis and performance charts |
 
 ## Key JDK flags
 

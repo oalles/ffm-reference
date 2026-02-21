@@ -11,6 +11,7 @@
 
     <modules>
         <module>simple-ffm-demo</module>
+        <module>mymodbus</module>
     </modules>
 
     <properties>

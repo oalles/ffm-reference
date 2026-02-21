@@ -1,0 +1,11 @@
+version: '3.8'
+services:
+  pymodbus:
+    image: pymodbus/pymodbus:latest
+    container_name: pymodbus-server
+    command: ["python", "-m", "pymodbus.server", "--host", "0.0.0.0", "--port", "1502", "--framer", "socket"]
+    ports:
+      - "1502:1502"
+    restart: unless-stopped
+    # Note: adjust the command according to the pymodbus version you are using
+
