@@ -17,6 +17,8 @@ example `simple-ffm-demo/docs/` and `mymodbus/README.md`).
 10. [FFM + Vector API](ffm/vector-api.md)
 11. [mymodbus overview](../mymodbus/README.md)
 12. [Setting up libmodbus](modbus/setup-libmodbus.md)
+13. Benchmarking: [how to run JMH](../benchmarks/README.md) → [report](../report/BENCHMARK_REPORT.md) → [assessment](modbus/benchmark-assessment.md)
+14. [External references](project/links.md)
 
 ## Quick paths
 

@@ -8,6 +8,7 @@ Practical reference project for **Java's Foreign Function & Memory API (FFM)** o
 ffm-reference/
 ├── simple-ffm-demo/     Introductory FFM demo (C library + jextract + Java wrapper)
 ├── mymodbus/             Real-world FFM client: Modbus TCP over libmodbus
+├── benchmarks/           JMH benchmarks: mymodbus FFM vs j2mod vs modbus4j
 └── docs/                 Guides, design docs, and references
 ```
 
@@ -73,6 +74,7 @@ ENABLE_MODBUS_IT=true mvn verify -pl mymodbus
 - **Virtual Threads** (Project Loom)
 - **Structured Concurrency** (`StructuredTaskScope`)
 - **Scoped Values** (`ScopedValue`)
+- **JMH** — microbenchmarking
 - **Testcontainers** — integration testing with pymodbus
 
 ## Documentation
@@ -94,6 +96,8 @@ ENABLE_MODBUS_IT=true mvn verify -pl mymodbus
 | [mymodbus README](mymodbus/README.md) | Modbus TCP client overview, build instructions, tests |
 | [Setup libmodbus](docs/modbus/setup-libmodbus.md) | Installing libmodbus on Linux, macOS, Windows |
 | [Benchmark Assessment](docs/modbus/benchmark-assessment.md) | Analysis of FFM vs pure-Java Modbus performance |
+| [Benchmarks README](benchmarks/README.md) | How to run JMH benchmarks and generate the report/charts |
+| [Benchmark Report](report/BENCHMARK_REPORT.md) | Latest benchmark results and charts |
 | [External References](docs/project/links.md) | Useful links about FFM and Modbus |
 
 ## Prerequisites
@@ -122,6 +126,11 @@ mvn -pl mymodbus compile
 
 # Run integration tests (requires Docker)
 ENABLE_MODBUS_IT=true mvn verify -pl mymodbus
+
+# Run benchmarks (mymodbus-FFM vs j2mod vs modbus4j)
+mvn -pl mymodbus install -DskipTests
+mvn -pl benchmarks -Pbenchmark package
+java -jar benchmarks/target/benchmarks.jar
 ```
 
 ## License
